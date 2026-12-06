@@ -1,0 +1,3002 @@
+{
+  "type": "object",
+  "properties": {
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Other TOML files merged under this one, relative to it (e.g.\n`[\"common.toml\"]`). Tables are merged with this file winning; entry\nlists (`[[files]]`...) get the included entries first."
+    },
+    "define": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Preprocessor variables, referenced as `${Name}`. Can be overridden with\n`packer build -D Name=value`. A value can use the variables above it and\nthe functions `env(NAME)`, `file_version(path)`, `product_version(path)`,\n`now(format)`, `read_file(path)` and `git_describe()`."
+    },
+    "app": {
+      "$ref": "#/$defs/App",
+      "description": "Identity of the application being installed."
+    },
+    "setup": {
+      "$ref": "#/$defs/Setup",
+      "description": "Installation behaviour (directories, privileges, architectures, pages)."
+    },
+    "output": {
+      "$ref": "#/$defs/Output",
+      "description": "Where and how the `setup.exe` is written."
+    },
+    "compression": {
+      "$ref": "#/$defs/Compression",
+      "description": "Payload compression."
+    },
+    "signing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Signing"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Authenticode signing of the installer and uninstaller."
+    },
+    "theme": {
+      "$ref": "#/$defs/Theme",
+      "description": "Installer theme (look and feel)."
+    },
+    "i18n": {
+      "$ref": "#/$defs/I18n",
+      "description": "Languages offered by the installer."
+    },
+    "messages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "description": "Custom messages: `[messages.Name]` with one text per language\n(`en = \"...\"`, `pt-BR = \"...\"`), used as `{cm:Name,arg1,...}`."
+    },
+    "scripts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Scripts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Rhai scripts with event handlers and `check` functions."
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SetupType"
+      },
+      "description": "Setup types (e.g. Full, Compact, Custom). Equivalent to Inno `[Types]`."
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Component"
+      },
+      "description": "Selectable components. Equivalent to Inno `[Components]`."
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Task"
+      },
+      "description": "Optional tasks (checkboxes). Equivalent to Inno `[Tasks]`."
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CustomPage"
+      },
+      "description": "Custom wizard pages with form fields."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileEntry"
+      },
+      "description": "Files to install. Equivalent to Inno `[Files]`."
+    },
+    "dirs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DirEntry"
+      },
+      "description": "Directories to create. Equivalent to Inno `[Dirs]`."
+    },
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shortcut"
+      },
+      "description": "Shortcuts. Equivalent to Inno `[Icons]`."
+    },
+    "registry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RegistryEntry"
+      },
+      "description": "Registry keys and values. Equivalent to Inno `[Registry]`."
+    },
+    "ini": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IniEntry"
+      },
+      "description": "INI file entries. Equivalent to Inno `[INI]`."
+    },
+    "downloads": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Download"
+      },
+      "description": "Files downloaded during installation."
+    },
+    "environment": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EnvironmentEntry"
+      },
+      "description": "Environment variables (`PATH` and others)."
+    },
+    "associations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Association"
+      },
+      "description": "File types opened by the app (`.ext` → `ProgID`)."
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Protocol"
+      },
+      "description": "URL protocols opened by the app (`myapp://…`)."
+    },
+    "run": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RunEntry"
+      },
+      "description": "Programs run after installation. Equivalent to Inno `[Run]`."
+    },
+    "uninstall_run": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RunEntry"
+      },
+      "description": "Programs run before uninstallation. Equivalent to Inno `[UninstallRun]`."
+    },
+    "install_delete": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeleteEntry"
+      },
+      "description": "Files deleted before installing. Equivalent to Inno `[InstallDelete]`."
+    },
+    "uninstall_delete": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DeleteEntry"
+      },
+      "description": "Extra files deleted when uninstalling. Equivalent to Inno `[UninstallDelete]`."
+    }
+  },
+  "required": [
+    "app"
+  ],
+  "title": "Packer project",
+  "description": "A Packer installer project (`packer.toml`).",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "App": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique, stable identifier (usually a GUID). Used to detect previous\ninstallations and as the uninstall registry key. Never change it between versions."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name, e.g. `\"My App\"`."
+        },
+        "version": {
+          "type": "string",
+          "description": "Version shown to the user and written to \"Installed apps\", e.g. `\"1.2.3\"`."
+        },
+        "publisher": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Company or author."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Short description (file properties and \"Installed apps\")."
+        },
+        "copyright": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Copyright notice."
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Product website."
+        },
+        "support_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Support URL."
+        },
+        "updates_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Updates URL."
+        },
+        "executable": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Main executable, relative to `{app}` (used by \"Launch now\" and as default icon)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "description": "Identity of the application being installed."
+    },
+    "Setup": {
+      "type": "object",
+      "properties": {
+        "default_dir": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Default installation directory, e.g. `\"{autopf}\\\\My App\"`."
+        },
+        "default_group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Default Start menu folder name."
+        },
+        "privileges": {
+          "$ref": "#/$defs/Privileges",
+          "description": "Privileges required to install."
+        },
+        "architectures_allowed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Architecture"
+          },
+          "description": "Architectures the installer may run on. Empty = any."
+        },
+        "architectures_64bit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Architecture"
+          },
+          "description": "Architectures on which the installation uses 64-bit mode\n(`{autopf}` = 64-bit Program Files, 64-bit registry view)."
+        },
+        "min_windows": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version, e.g. `\"10.0.17763\"`."
+        },
+        "license_file": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "License file (`.txt`, `.md`, `.rtf` or `.html`) the user must accept."
+        },
+        "privacy_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Privacy policy URL shown next to the license."
+        },
+        "info_before_file": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Information shown before installing."
+        },
+        "info_after_file": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Information shown after installing."
+        },
+        "dir_page": {
+          "$ref": "#/$defs/PageVisibility",
+          "description": "Whether the directory selection is shown."
+        },
+        "group_page": {
+          "$ref": "#/$defs/PageVisibility",
+          "description": "Whether the Start menu folder selection is shown."
+        },
+        "allow_no_icons": {
+          "type": "boolean",
+          "description": "Allows the user to skip creating Start menu shortcuts."
+        },
+        "use_previous_settings": {
+          "type": "boolean",
+          "description": "Reuse directory, group, language, components and tasks from a previous installation."
+        },
+        "close_applications": {
+          "$ref": "#/$defs/CloseApplications",
+          "description": "Close applications that use files being replaced (Restart Manager)."
+        },
+        "restart_applications": {
+          "type": "boolean",
+          "description": "Restart applications closed by the installer."
+        },
+        "app_mutex": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Mutex names; installation waits while any of them exists (app running)."
+        },
+        "setup_mutex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Mutex created while the installer runs (prevents concurrent installs)."
+        },
+        "uninstallable": {
+          "type": "boolean",
+          "description": "Creates an uninstaller and an \"Installed apps\" entry."
+        },
+        "uninstall_display_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name shown in \"Installed apps\" (default: `app.name app.version`)."
+        },
+        "uninstall_display_icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Icon shown in \"Installed apps\", e.g. `\"{app}\\\\MyApp.exe\"`."
+        },
+        "uninstall_survey_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Page asking why the app was removed (`https://`), offered at the end\nof an interactive uninstall. Constants are expanded at install time."
+        },
+        "change_environment": {
+          "type": "boolean",
+          "description": "Broadcasts environment changes at the end (needed if PATH etc. changed)."
+        },
+        "change_associations": {
+          "type": "boolean",
+          "description": "Notifies the shell about file association changes at the end."
+        },
+        "always_restart": {
+          "type": "boolean",
+          "description": "Always asks to restart the computer at the end."
+        },
+        "extra_disk_space": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "Extra disk space (bytes) required beyond the files."
+        },
+        "min_memory_mb": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "Minimum installed memory in MB; below it the installer shows a warning (0 = no check)."
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequirementName"
+          },
+          "description": "Runtimes that must already be installed: `\"webview2\"`, `\"vcredist\"`\n(Visual C++ 2015–2022), `\"dotnet:<major>\"` or `\"dotnet-desktop:<major>\"`."
+        },
+        "install_requires": {
+          "type": "boolean",
+          "description": "Missing `requires` are downloaded from Microsoft (signature checked) and\ninstalled silently before the files; `false` only checks and blocks."
+        }
+      },
+      "description": "Installation behaviour."
+    },
+    "Privileges": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "admin",
+          "description": "Requires administrator; installs for all users."
+        },
+        {
+          "type": "string",
+          "const": "lowest",
+          "description": "Runs without elevation; installs for the current user only."
+        },
+        {
+          "type": "string",
+          "const": "dialog",
+          "description": "Asks the user: \"for all users\" (elevates) or \"only for me\"."
+        }
+      ],
+      "description": "Privileges required to install."
+    },
+    "Architecture": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "x86",
+          "description": "32-bit x86."
+        },
+        {
+          "type": "string",
+          "const": "x64",
+          "description": "64-bit x86 (native only)."
+        },
+        {
+          "type": "string",
+          "const": "arm64",
+          "description": "64-bit ARM (native only)."
+        },
+        {
+          "type": "string",
+          "const": "x64_compatible",
+          "description": "x64 native or emulated (x64 binaries on ARM64 Windows 11)."
+        }
+      ],
+      "description": "Processor architecture."
+    },
+    "PageVisibility": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "auto",
+          "description": "Hidden when a previous installation is found."
+        },
+        {
+          "type": "string",
+          "const": "show",
+          "description": "Always shown."
+        },
+        {
+          "type": "string",
+          "const": "hide",
+          "description": "Never shown."
+        }
+      ],
+      "description": "Visibility of an optional page."
+    },
+    "CloseApplications": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "ask",
+          "description": "Asks the user before closing them."
+        },
+        {
+          "type": "string",
+          "const": "force",
+          "description": "Closes them without asking."
+        },
+        {
+          "type": "string",
+          "const": "never",
+          "description": "Never closes them (files are replaced on reboot)."
+        }
+      ],
+      "description": "How applications using files being replaced are handled."
+    },
+    "RequirementName": {
+      "type": "string",
+      "pattern": "^(webview2|vcredist|dotnet(-desktop)?:[0-9]+)$",
+      "description": "`requires` entry as written in `packer.toml`."
+    },
+    "Output": {
+      "type": "object",
+      "properties": {
+        "dir": {
+          "type": "string",
+          "description": "Output directory, relative to the project file."
+        },
+        "base_filename": {
+          "type": "string",
+          "description": "File name without extension."
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Icon (`.ico`) of the `setup.exe`."
+        },
+        "mode": {
+          "$ref": "#/$defs/OutputMode",
+          "description": "Offline (everything inside the exe) or web installer (data downloaded)."
+        },
+        "split_size_mb": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "description": "Splits the data into `setup-N.bin` files of at most this many MiB\n(web installers: 32 when not set)."
+        },
+        "data_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Web installer: the folder URL where the `setup-N.bin` files are published."
+        },
+        "data_mirrors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Web installer: other folder URLs with the same files, tried in order."
+        },
+        "stub_architecture": {
+          "$ref": "#/$defs/StubArchitecture",
+          "description": "Processor the `setup.exe` itself is built for. `auto`: ARM64 when\n`setup.architectures_allowed` is only `arm64`, x64 otherwise."
+        }
+      },
+      "description": "Where and how the `setup.exe` is written."
+    },
+    "OutputMode": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "offline",
+          "description": "All data inside the `setup.exe`."
+        },
+        {
+          "type": "string",
+          "const": "web",
+          "description": "Small `setup.exe`; data downloaded during installation."
+        }
+      ],
+      "description": "Installer packaging mode."
+    },
+    "StubArchitecture": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "auto",
+          "description": "ARM64 when the installer only runs on ARM64, x64 otherwise."
+        },
+        {
+          "type": "string",
+          "const": "x64",
+          "description": "x64: runs natively on x64 and emulated on Windows 11 ARM, so one\nsetup can install ARM64 binaries too."
+        },
+        {
+          "type": "string",
+          "const": "arm64",
+          "description": "Native ARM64 (Windows 11 ARM)."
+        }
+      ],
+      "description": "Processor of the `setup.exe` (`output.stub_architecture`)."
+    },
+    "Compression": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/CompressionAlgorithm",
+          "description": "Algorithm."
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Level (zstd: 1–22, lzma2: 0–9). Default depends on the algorithm."
+        },
+        "solid": {
+          "type": "boolean",
+          "description": "Compresses files together in large blocks (better ratio, slower random access)."
+        }
+      },
+      "description": "Payload compression."
+    },
+    "CompressionAlgorithm": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "zstd",
+          "description": "Fast decompression with a good ratio (default)."
+        },
+        {
+          "type": "string",
+          "const": "lzma2",
+          "description": "Best ratio, slower decompression."
+        },
+        {
+          "type": "string",
+          "const": "none",
+          "description": "Stored without compression."
+        }
+      ],
+      "description": "Compression algorithm."
+    },
+    "Signing": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/SigningProvider",
+          "description": "Signing backend."
+        },
+        "certificate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Certificate thumbprint (Windows store) or path to a `.pfx`/`.p12`; none = `signtool /a` picks one.\nNever put passwords here: a `.pfx` password comes from `PACKER_SIGN_PASSWORD`."
+        },
+        "timestamp_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "RFC 3161 timestamp server."
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Custom command for `provider = \"command\"`; `$f` is replaced by the file to sign."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Description embedded in the signature."
+        },
+        "sign_uninstaller": {
+          "type": "boolean",
+          "description": "Also signs the uninstaller."
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "description": "Authenticode signing."
+    },
+    "SigningProvider": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "signtool",
+          "description": "Microsoft `signtool.exe` (Windows)."
+        },
+        {
+          "type": "string",
+          "const": "osslsigncode",
+          "description": "`osslsigncode` (Linux/macOS)."
+        },
+        {
+          "type": "string",
+          "const": "azure_trusted_signing",
+          "description": "Azure Trusted Signing."
+        },
+        {
+          "type": "string",
+          "const": "command",
+          "description": "Custom command line."
+        }
+      ],
+      "description": "Signing backend."
+    },
+    "Theme": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Built-in theme name (`classic-modern`, `aurora`, `illustrated`) or a path to a theme folder / `.pkrtheme`."
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Interaction mode; defaults to the theme's preferred mode."
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Theme options (colors, logo, carousel slides…), validated against the theme's `config_schema`."
+        }
+      },
+      "description": "Installer theme."
+    },
+    "UiMode": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "one-click",
+          "description": "Single \"Install\" button with collapsible advanced settings."
+        },
+        {
+          "type": "string",
+          "const": "wizard",
+          "description": "Classic sequential pages."
+        }
+      ],
+      "description": "Installer interaction mode."
+    },
+    "I18n": {
+      "type": "object",
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "BCP 47 language codes, e.g. `[\"pt-BR\", \"en\"]`."
+        },
+        "fallback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Language used when the system language is not offered."
+        },
+        "language_dialog": {
+          "$ref": "#/$defs/LanguageDialog",
+          "description": "When to show the language selection dialog."
+        },
+        "messages_dir": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Folder with the project's Fluent messages: `<language>.ftl` or a\n`<language>/` folder of `.ftl` files. A message replaces the one with\nthe same id from the theme, the SDK or the setup itself."
+        }
+      },
+      "description": "Languages offered by the installer."
+    },
+    "LanguageDialog": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "auto",
+          "description": "Only when the system language is not offered."
+        },
+        {
+          "type": "string",
+          "const": "always",
+          "description": "Always."
+        },
+        {
+          "type": "string",
+          "const": "never",
+          "description": "Never."
+        }
+      ],
+      "description": "When to show the language selection dialog."
+    },
+    "Scripts": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Script files, relative to the project file."
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "description": "Rhai scripts."
+    },
+    "SetupType": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Internal name, referenced by components."
+        },
+        "description": {
+          "type": "string",
+          "description": "Text shown to the user."
+        },
+        "custom": {
+          "type": "boolean",
+          "description": "Lets the user pick components freely."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "description": "Setup type (e.g. Full, Compact, Custom)."
+    },
+    "Component": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Internal name; use `\\` for hierarchy (`\"plugins\\\\pdf\"`)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Text shown to the user."
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Setup types that include this component."
+        },
+        "extra_disk_space": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "description": "Extra disk space (bytes) beyond its files."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "description": "Selectable component."
+    },
+    "ComponentFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "fixed",
+          "description": "Cannot be unselected."
+        },
+        {
+          "type": "string",
+          "const": "exclusive",
+          "description": "Children are mutually exclusive (radio buttons)."
+        },
+        {
+          "type": "string",
+          "const": "dont_inherit_check",
+          "description": "Selecting it does not select its children."
+        },
+        {
+          "type": "string",
+          "const": "restart",
+          "description": "Requires a restart when installed."
+        },
+        {
+          "type": "string",
+          "const": "disable_no_uninstall_warning",
+          "description": "No warning when unselecting an already installed component."
+        }
+      ],
+      "description": "Component flag."
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Internal name; use `\\` for hierarchy."
+        },
+        "description": {
+          "type": "string",
+          "description": "Text shown to the user."
+        },
+        "group_description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Group heading shown above this task."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "description": "Optional task."
+    },
+    "TaskFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "unchecked",
+          "description": "Initially unchecked."
+        },
+        {
+          "type": "string",
+          "const": "exclusive",
+          "description": "Children are mutually exclusive (radio buttons)."
+        },
+        {
+          "type": "string",
+          "const": "checked_once",
+          "description": "Checked only on the first installation."
+        },
+        {
+          "type": "string",
+          "const": "dont_inherit_check",
+          "description": "Checking it does not check its children."
+        },
+        {
+          "type": "string",
+          "const": "restart",
+          "description": "Requires a restart when selected."
+        }
+      ],
+      "description": "Task flag."
+    },
+    "CustomPage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique page id."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Subtitle / description."
+        },
+        "after": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Built-in or custom page id after which this page appears (e.g. `\"dir\"`)."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormField"
+          },
+          "description": "Form fields.",
+          "default": []
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "description": "Custom page with form fields. Values are available as `{form:<field id>}`."
+    },
+    "FormField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique field id."
+        },
+        "type": {
+          "$ref": "#/$defs/FieldKind",
+          "description": "Field type."
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Label."
+        },
+        "default": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Default value (constants allowed)."
+        },
+        "placeholder": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Placeholder."
+        },
+        "help": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Help text."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Value is required."
+        },
+        "pattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Regular expression the value must match."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldOption"
+          },
+          "description": "Options for `radio` and `select`."
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "description": "Field of a custom page."
+    },
+    "FieldKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "text",
+          "description": "Single-line text."
+        },
+        {
+          "type": "string",
+          "const": "password",
+          "description": "Masked text (never logged)."
+        },
+        {
+          "type": "string",
+          "const": "checkbox",
+          "description": "Checkbox (`\"true\"`/`\"false\"`)."
+        },
+        {
+          "type": "string",
+          "const": "radio",
+          "description": "Radio group."
+        },
+        {
+          "type": "string",
+          "const": "select",
+          "description": "Drop-down list."
+        },
+        {
+          "type": "string",
+          "const": "path",
+          "description": "Folder or file picker."
+        },
+        {
+          "type": "string",
+          "const": "info",
+          "description": "Read-only text."
+        }
+      ],
+      "description": "Form field type."
+    },
+    "FieldOption": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Value stored."
+        },
+        "label": {
+          "type": "string",
+          "description": "Text shown."
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "description": "Option of a `radio` / `select` field."
+    },
+    "FileEntry": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Source path or glob, relative to the project (e.g. `\"build/**/*\"`).\nWith the `external` flag, a path on the target machine."
+        },
+        "dest_dir": {
+          "type": "string",
+          "description": "Destination directory, e.g. `\"{app}\"`."
+        },
+        "dest_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Renames the file at the destination (single-file sources only)."
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Glob patterns excluded from `source`."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileFlag"
+          },
+          "description": "Flags."
+        },
+        "attribs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileAttrib"
+          },
+          "description": "File attributes set at the destination."
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra permissions, `<group>-<access>` as in Inno Setup: groups `users`,\n`everyone`, `authusers`, `admins`, `system`… or a SID; access `full`,\n`modify` or `readexec`. E.g. `[\"users-modify\"]`. Folders pass them on."
+        },
+        "font_install": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Font face name; installs the file as a font."
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Expected SHA-256 (verified for `external` files)."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "source",
+        "dest_dir"
+      ],
+      "description": "File(s) to install."
+    },
+    "FileFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "ignore_version",
+          "description": "Always overwrites, ignoring version information."
+        },
+        {
+          "type": "string",
+          "const": "only_if_doesnt_exist",
+          "description": "Only installs if the file does not exist yet."
+        },
+        {
+          "type": "string",
+          "const": "only_if_dest_file_exists",
+          "description": "Only installs if the file already exists."
+        },
+        {
+          "type": "string",
+          "const": "recurse_subdirs",
+          "description": "Includes subdirectories of `source`."
+        },
+        {
+          "type": "string",
+          "const": "create_all_subdirs",
+          "description": "Also creates empty subdirectories."
+        },
+        {
+          "type": "string",
+          "const": "restart_replace",
+          "description": "Replaces in-use files on the next reboot."
+        },
+        {
+          "type": "string",
+          "const": "unins_never_uninstall",
+          "description": "Never removed by the uninstaller."
+        },
+        {
+          "type": "string",
+          "const": "unins_restart_delete",
+          "description": "Removed on the next reboot if in use during uninstall."
+        },
+        {
+          "type": "string",
+          "const": "unins_remove_readonly",
+          "description": "Clears read-only before removing."
+        },
+        {
+          "type": "string",
+          "const": "overwrite_readonly",
+          "description": "Overwrites read-only files."
+        },
+        {
+          "type": "string",
+          "const": "reg_server",
+          "description": "Registers the DLL/OCX (`DllRegisterServer`, through `regsvr32`) after\nevery file is copied; unregistered on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "reg_type_lib",
+          "description": "Registers the type library."
+        },
+        {
+          "type": "string",
+          "const": "no_reg_error",
+          "description": "A `reg_server`/`reg_type_lib` failure is only a warning."
+        },
+        {
+          "type": "string",
+          "const": "shared_file",
+          "description": "Shared file with reference counting."
+        },
+        {
+          "type": "string",
+          "const": "unins_no_shared_file_prompt",
+          "description": "Removes a shared file no longer used without asking the user."
+        },
+        {
+          "type": "string",
+          "const": "prompt_if_older",
+          "description": "Asks before replacing a newer file."
+        },
+        {
+          "type": "string",
+          "const": "confirm_overwrite",
+          "description": "Asks before overwriting."
+        },
+        {
+          "type": "string",
+          "const": "replace_same_version",
+          "description": "Replaces files with the same version."
+        },
+        {
+          "type": "string",
+          "const": "external",
+          "description": "Source is on the target machine (not embedded)."
+        },
+        {
+          "type": "string",
+          "const": "skip_if_source_doesnt_exist",
+          "description": "Ignores missing sources instead of failing the build."
+        },
+        {
+          "type": "string",
+          "const": "dont_copy",
+          "description": "Registers the file for uninstall without copying it."
+        },
+        {
+          "type": "string",
+          "const": "delete_after_install",
+          "description": "Deletes the file at the end of the installation (temporary helper)."
+        },
+        {
+          "type": "string",
+          "const": "is_readme",
+          "description": "Offered as \"View README\" at the end."
+        },
+        {
+          "type": "string",
+          "const": "no_compression",
+          "description": "Stores the file without compression."
+        },
+        {
+          "type": "string",
+          "const": "sign",
+          "description": "Signs the source file during the build."
+        },
+        {
+          "type": "string",
+          "const": "sign_once",
+          "description": "Signs the source file only if not already signed."
+        },
+        {
+          "type": "string",
+          "const": "32bit",
+          "description": "Forces 32-bit handling (System32 redirection, registry view)."
+        },
+        {
+          "type": "string",
+          "const": "64bit",
+          "description": "Forces 64-bit handling."
+        }
+      ],
+      "description": "File flag. Inno Setup spellings (e.g. `ignoreversion`) are accepted as aliases."
+    },
+    "FileAttrib": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "readonly",
+          "description": "Read-only."
+        },
+        {
+          "type": "string",
+          "const": "hidden",
+          "description": "Hidden."
+        },
+        {
+          "type": "string",
+          "const": "system",
+          "description": "System."
+        },
+        {
+          "type": "string",
+          "const": "not_content_indexed",
+          "description": "Not content indexed."
+        }
+      ],
+      "description": "File/directory attribute."
+    },
+    "DirEntry": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Directory path, e.g. `\"{app}\\\\data\"`."
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra permissions, `<group>-<access>` as in Inno Setup: groups `users`,\n`everyone`, `authusers`, `admins`, `system`… or a SID; access `full`,\n`modify` or `readexec`. E.g. `[\"users-modify\"]`. Folders pass them on."
+        },
+        "attribs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileAttrib"
+          },
+          "description": "Attributes."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DirFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "description": "Directory to create."
+    },
+    "DirFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "unins_always_uninstall",
+          "description": "Removed on uninstall even if not empty."
+        },
+        {
+          "type": "string",
+          "const": "unins_never_uninstall",
+          "description": "Never removed on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "delete_after_install",
+          "description": "Removed at the end of the installation."
+        },
+        {
+          "type": "string",
+          "const": "set_ntfs_compression",
+          "description": "Enables NTFS compression."
+        },
+        {
+          "type": "string",
+          "const": "unset_ntfs_compression",
+          "description": "Disables NTFS compression."
+        }
+      ],
+      "description": "Directory flag."
+    },
+    "Shortcut": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Shortcut path without extension, e.g. `\"{group}\\\\My App\"` or `\"{autodesktop}\\\\My App\"`."
+        },
+        "target": {
+          "type": "string",
+          "description": "Target file or URL, e.g. `\"{app}\\\\MyApp.exe\"`."
+        },
+        "parameters": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Command line arguments."
+        },
+        "working_dir": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Working directory."
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Icon file (defaults to the target)."
+        },
+        "icon_index": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Icon index inside `icon`."
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Tooltip."
+        },
+        "app_user_model_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Windows `AppUserModelID` (taskbar grouping and pinning, Start search,\ntoast notifications): at most 128 characters, no spaces, e.g. `\"Acme.Editor\"`.\nGive it the same id the program sets for itself, or its windows group apart."
+        },
+        "hotkey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Hotkey, e.g. `\"ctrl+alt+m\"`: Ctrl and/or Alt (Shift optional) plus a letter, digit,\nF1–F24, `Num0`–`Num9`, Space, Home, End, `PageUp`, `PageDown`, Insert, Delete or an arrow.\nF1–F24 may also stand alone."
+        },
+        "show": {
+          "$ref": "#/$defs/ShowCommand",
+          "description": "Initial window state."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShortcutFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name",
+        "target"
+      ],
+      "description": "Shortcut (`.lnk` or `.url`)."
+    },
+    "ShowCommand": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "normal",
+          "description": "Normal window."
+        },
+        {
+          "type": "string",
+          "const": "maximized",
+          "description": "Maximized."
+        },
+        {
+          "type": "string",
+          "const": "minimized",
+          "description": "Minimized."
+        }
+      ],
+      "description": "Initial window state."
+    },
+    "ShortcutFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "create_only_if_file_exists",
+          "description": "Only created if the target exists."
+        },
+        {
+          "type": "string",
+          "const": "exclude_from_show_in_new_install",
+          "description": "Not highlighted as \"new\" in the Start menu."
+        },
+        {
+          "type": "string",
+          "const": "folder_shortcut",
+          "description": "Folder shortcut."
+        },
+        {
+          "type": "string",
+          "const": "prevent_pinning",
+          "description": "Cannot be pinned to the taskbar/Start."
+        },
+        {
+          "type": "string",
+          "const": "run_as_admin",
+          "description": "Asks for elevation when launched."
+        },
+        {
+          "type": "string",
+          "const": "unins_never_uninstall",
+          "description": "Never removed on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "use_app_paths",
+          "description": "Uses the App Paths registration of the target."
+        }
+      ],
+      "description": "Shortcut flag."
+    },
+    "RegistryEntry": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/RegistryRoot",
+          "description": "Root key. `HKA` = HKLM when installing for all users, HKCU otherwise."
+        },
+        "subkey": {
+          "type": "string",
+          "description": "Subkey, e.g. `\"Software\\\\My Company\\\\My App\"`."
+        },
+        "value_type": {
+          "$ref": "#/$defs/RegistryValueType",
+          "description": "Value type; `none` only creates the key."
+        },
+        "value_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Value name; omit for the default value."
+        },
+        "value_data": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Value data (constants allowed). Integers in decimal or `0x` hex;\nbinary as hex bytes (`\"01 02 ff\"`); multi-string separated by `{break}`."
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra permissions on the key, `<group>-<access>` with access `full`,\n`modify` or `read`, e.g. `[\"users-modify\"]`. Subkeys inherit them."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RegistryFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "root",
+        "subkey"
+      ],
+      "description": "Registry key/value."
+    },
+    "RegistryRoot": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "HKCR",
+          "description": "`HKEY_CLASSES_ROOT`."
+        },
+        {
+          "type": "string",
+          "const": "HKCU",
+          "description": "`HKEY_CURRENT_USER`."
+        },
+        {
+          "type": "string",
+          "const": "HKLM",
+          "description": "`HKEY_LOCAL_MACHINE`."
+        },
+        {
+          "type": "string",
+          "const": "HKU",
+          "description": "`HKEY_USERS`."
+        },
+        {
+          "type": "string",
+          "const": "HKCC",
+          "description": "`HKEY_CURRENT_CONFIG`."
+        },
+        {
+          "type": "string",
+          "const": "HKA",
+          "description": "HKLM (all users) or HKCU (current user), depending on the install mode."
+        },
+        {
+          "type": "string",
+          "const": "HKLM32",
+          "description": "HKLM, 32-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKLM64",
+          "description": "HKLM, 64-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKCU32",
+          "description": "HKCU, 32-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKCU64",
+          "description": "HKCU, 64-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKCR32",
+          "description": "HKCR, 32-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKCR64",
+          "description": "HKCR, 64-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKA32",
+          "description": "HKA, 32-bit view."
+        },
+        {
+          "type": "string",
+          "const": "HKA64",
+          "description": "HKA, 64-bit view."
+        }
+      ],
+      "description": "Registry root key."
+    },
+    "RegistryValueType": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "none",
+          "description": "Only creates the key."
+        },
+        {
+          "type": "string",
+          "const": "string",
+          "description": "`REG_SZ`."
+        },
+        {
+          "type": "string",
+          "const": "expand_sz",
+          "description": "`REG_EXPAND_SZ`."
+        },
+        {
+          "type": "string",
+          "const": "multi_sz",
+          "description": "`REG_MULTI_SZ`."
+        },
+        {
+          "type": "string",
+          "const": "dword",
+          "description": "`REG_DWORD`."
+        },
+        {
+          "type": "string",
+          "const": "qword",
+          "description": "`REG_QWORD`."
+        },
+        {
+          "type": "string",
+          "const": "binary",
+          "description": "`REG_BINARY`."
+        }
+      ],
+      "description": "Registry value type."
+    },
+    "RegistryFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "create_value_if_doesnt_exist",
+          "description": "Only writes the value if it does not exist."
+        },
+        {
+          "type": "string",
+          "const": "delete_key",
+          "description": "Deletes the key (and subkeys) before writing."
+        },
+        {
+          "type": "string",
+          "const": "delete_value",
+          "description": "Deletes the value before writing."
+        },
+        {
+          "type": "string",
+          "const": "dont_create_key",
+          "description": "Does not create the key if it does not exist."
+        },
+        {
+          "type": "string",
+          "const": "no_error",
+          "description": "Ignores errors."
+        },
+        {
+          "type": "string",
+          "const": "preserve_string_type",
+          "description": "Keeps the existing string type (`REG_SZ` vs `REG_EXPAND_SZ`)."
+        },
+        {
+          "type": "string",
+          "const": "unins_clear_value",
+          "description": "Clears the value on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_key",
+          "description": "Deletes the whole key on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_key_if_empty",
+          "description": "Deletes the key on uninstall if empty."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_value",
+          "description": "Deletes the value on uninstall."
+        }
+      ],
+      "description": "Registry flag."
+    },
+    "IniEntry": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "INI file path, e.g. `\"{app}\\\\settings.ini\"`."
+        },
+        "section": {
+          "type": "string",
+          "description": "Section name."
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Key; omit to only create the section."
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Value (constants allowed)."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IniFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "filename",
+        "section"
+      ],
+      "description": "INI file entry."
+    },
+    "IniFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "create_key_if_doesnt_exist",
+          "description": "Only writes the key if it does not exist."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_entry",
+          "description": "Deletes the key on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_section",
+          "description": "Deletes the whole section on uninstall."
+        },
+        {
+          "type": "string",
+          "const": "unins_delete_section_if_empty",
+          "description": "Deletes the section on uninstall if empty."
+        }
+      ],
+      "description": "INI flag."
+    },
+    "Download": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "URL."
+        },
+        "mirrors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Alternative URLs tried in order on failure."
+        },
+        "sha256": {
+          "type": "string",
+          "description": "Expected SHA-256 (hex). Mandatory."
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0,
+          "description": "Size in bytes (improves progress/ETA before the response arrives)."
+        },
+        "dest": {
+          "type": "string",
+          "description": "Destination file or directory (when extracting)."
+        },
+        "extract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Extracts the archive into `dest`."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Fails the installation when the download fails."
+        },
+        "verify_publisher": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Expected Authenticode publisher of the downloaded executable."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "url",
+        "sha256",
+        "dest"
+      ],
+      "description": "File downloaded during installation."
+    },
+    "ArchiveFormat": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "zip",
+          "description": "`.zip`."
+        },
+        {
+          "type": "string",
+          "const": "7z",
+          "description": "`.7z`."
+        },
+        {
+          "type": "string",
+          "const": "zstd",
+          "description": "`.zst` (single file)."
+        },
+        {
+          "type": "string",
+          "const": "tar_zstd",
+          "description": "`.tar.zst`."
+        }
+      ],
+      "description": "Archive format."
+    },
+    "EnvironmentEntry": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Variable name, e.g. `PATH` or `ACME_HOME`."
+        },
+        "value": {
+          "type": "string",
+          "description": "Value (constants allowed), e.g. `\"{app}\\\\bin\"`."
+        },
+        "mode": {
+          "$ref": "#/$defs/EnvironmentMode",
+          "description": "`set` replaces the value; `append`/`prepend` add one item to a\n`;`-separated list (like `PATH`) without repeating it."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "description": "An environment variable, for the user or (installing for all users) the machine."
+    },
+    "EnvironmentMode": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "set",
+          "description": "Replaces the value (the uninstaller removes a variable it created)."
+        },
+        {
+          "type": "string",
+          "const": "append",
+          "description": "Adds the value at the end of the list (the uninstaller removes only it)."
+        },
+        {
+          "type": "string",
+          "const": "prepend",
+          "description": "Adds the value at the start of the list (the uninstaller removes only it)."
+        }
+      ],
+      "description": "How an environment variable is changed."
+    },
+    "Association": {
+      "type": "object",
+      "properties": {
+        "extension": {
+          "type": "string",
+          "description": "Extension, e.g. `.acme`."
+        },
+        "prog_id": {
+          "type": "string",
+          "description": "Programmatic identifier, e.g. `Acme.Document`."
+        },
+        "description": {
+          "type": "string",
+          "description": "Name of the file type shown by Windows, e.g. `Documento do Acme`."
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Icon (`file.ico` or `file.exe,0`); default: the app's executable."
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Command that opens a file; default: `\"{app}\\\\<executable>\" \"%1\"`."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "extension",
+        "prog_id",
+        "description"
+      ],
+      "description": "A file type the app opens."
+    },
+    "Protocol": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "description": "Scheme without `://`, e.g. `acme`."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description, e.g. `Acme link`."
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Icon; default: the app's executable."
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Command that opens a link; default: `\"{app}\\\\<executable>\" \"%1\"`."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "scheme",
+        "description"
+      ],
+      "description": "A URL protocol the app opens (`scheme://…`)."
+    },
+    "RunEntry": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "Program, document or URL."
+        },
+        "parameters": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Command line arguments."
+        },
+        "working_dir": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Working directory."
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Checkbox text for `postinstall` entries."
+        },
+        "status_msg": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Status text shown while it runs."
+        },
+        "verb": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Shell verb (with `shell_exec`), e.g. `\"open\"`."
+        },
+        "run_once_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Uninstall entries with the same id run only once."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RunFlag"
+          },
+          "description": "Flags."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "filename"
+      ],
+      "description": "Program executed after installation (or before uninstallation)."
+    },
+    "RunFlag": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "post_install",
+          "description": "Offered as a checkbox on the finish page."
+        },
+        {
+          "type": "string",
+          "const": "unchecked",
+          "description": "Postinstall checkbox initially unchecked."
+        },
+        {
+          "type": "string",
+          "const": "no_wait",
+          "description": "Does not wait for the program to finish."
+        },
+        {
+          "type": "string",
+          "const": "wait_until_idle",
+          "description": "Waits until the program is idle."
+        },
+        {
+          "type": "string",
+          "const": "wait_until_terminated",
+          "description": "Waits until the program terminates (default)."
+        },
+        {
+          "type": "string",
+          "const": "run_hidden",
+          "description": "Hidden window."
+        },
+        {
+          "type": "string",
+          "const": "run_maximized",
+          "description": "Maximized window."
+        },
+        {
+          "type": "string",
+          "const": "run_minimized",
+          "description": "Minimized window."
+        },
+        {
+          "type": "string",
+          "const": "shell_exec",
+          "description": "Uses `ShellExecute` (documents, URLs, verbs)."
+        },
+        {
+          "type": "string",
+          "const": "run_as_original_user",
+          "description": "Runs as the user who started the installer (not elevated). When the\ninstaller itself was started elevated, the desktop's Explorer starts it\n(unelevated, not waited for)."
+        },
+        {
+          "type": "string",
+          "const": "run_as_current_user",
+          "description": "Runs with the installer's credentials."
+        },
+        {
+          "type": "string",
+          "const": "skip_if_doesnt_exist",
+          "description": "Skips when the file does not exist."
+        },
+        {
+          "type": "string",
+          "const": "skip_if_silent",
+          "description": "Skips in silent mode."
+        },
+        {
+          "type": "string",
+          "const": "skip_if_not_silent",
+          "description": "Runs only in silent mode."
+        },
+        {
+          "type": "string",
+          "const": "log_output",
+          "description": "Captures stdout/stderr into the installer log."
+        },
+        {
+          "type": "string",
+          "const": "32bit",
+          "description": "Forces 32-bit handling."
+        },
+        {
+          "type": "string",
+          "const": "64bit",
+          "description": "Forces 64-bit handling."
+        }
+      ],
+      "description": "Run flag."
+    },
+    "DeleteEntry": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/DeleteKind",
+          "description": "What to delete."
+        },
+        "name": {
+          "type": "string",
+          "description": "Path or wildcard, e.g. `\"{app}\\\\*.log\"`."
+        },
+        "if": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Build-time condition over `${variables}`, e.g. `\"${Edition} == 'pro'\"`:\nwhen false the entry is left out of the setup. Supports `==`, `!=`,\n`<`, `<=`, `>`, `>=` (versions are compared by number), `&&`/`and`,\n`||`/`or`, `!`/`not` and parentheses."
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over component names, e.g. `\"main and not docs\"`."
+        },
+        "tasks": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over task names, e.g. `\"desktopicon\"`."
+        },
+        "languages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Boolean expression over language codes, e.g. `\"pt-BR or en\"`."
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of a script function returning `bool`; the entry is skipped when it returns `false`."
+        },
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Minimum Windows version (e.g. `\"10.0.22000\"`)."
+        },
+        "only_below_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Entry is skipped on this Windows version or newer."
+        }
+      },
+      "required": [
+        "type",
+        "name"
+      ],
+      "description": "Files or directories deleted during installation or uninstallation."
+    },
+    "DeleteKind": {
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "files",
+          "description": "Matching files."
+        },
+        {
+          "type": "string",
+          "const": "files_and_or_dirs",
+          "description": "Matching files and directories (recursive)."
+        },
+        {
+          "type": "string",
+          "const": "dir_if_empty",
+          "description": "The directory, only if empty."
+        }
+      ],
+      "description": "Delete kind."
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/cidronioti/packer-releases/main/schemas/packer.schema.json"
+}
